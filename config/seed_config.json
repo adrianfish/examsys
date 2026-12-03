@@ -1,0 +1,22 @@
+{
+  "faculties": [
+    {
+      "name": "Health and Medicine",
+      "code": "FHMED",
+      "externalId": "lancs_hmed_faculty",
+      "schools": [
+        {
+          "school": "Lancaster Medical School",
+          "code": "SMED",
+          "courses": [
+            {
+              "name": "Medicine and Surgery",
+              "description": "Our MBChB programme is designed with the future of medicine in mind",
+              "externalId": "MBChB"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
