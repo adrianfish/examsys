@@ -30,12 +30,7 @@ if (PHP_SAPI != 'cli') {
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'include' . DIRECTORY_SEPARATOR . 'autoload.inc.php';
 autoloader::init();
 
-// use the factory to create a Faker\Generator instance
 $faker = Faker\Factory::create();
-// generate data by calling methods
-cli_utils::prompt($faker->name());
-
-cli_utils::prompt('HERE1');
 
 // Lets look to see what arguments have been passed.
 $options = 'hu:p:s:t:n:';
@@ -58,6 +53,7 @@ if (mysqli_connect_error()) {
 }
 
 \testing\datagenerator\loader::set_database($db);
+Config::get_instance()->set_db_object($db);
 
 $config_file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'seed_config.json';
 
@@ -68,28 +64,73 @@ if (!file_exists($config_file)) {
 $facultyGenerator = \testing\datagenerator\loader::get('faculty', 'core');
 $schoolGenerator = \testing\datagenerator\loader::get('school', 'core');
 $courseGenerator = \testing\datagenerator\loader::get('course', 'core');
+$moduleGenerator = \testing\datagenerator\loader::get('modules', 'core');
+$userGenerator = \testing\datagenerator\loader::get('users', 'core');
 
 $config_json = file_get_contents($config_file);
 $config = json_decode($config_json);
 
-foreach ($config->faculties as $f) {
+$user_ids = [];
+# Fake up 100 students
+foreach (range(1, 100) as $_) {
+    $username = $faker->userName;
+    $user = [
+        'username' => $username,
+        'email' => $username . $config->emailSuffix,
+        'sid' => (string) $faker->randomNumber(6, true),
+        'roles' => 'Student',
+        'grade' => 'none',
+    ];
+    $user = $userGenerator->create_user($user);
+    $user_ids[] = $user['id'];
+}
+cli_utils::prompt(var_dump($user_ids));
 
-    try {
-        $fs = $facultyGenerator->create_faculty(['name' => $f->name, 'code' => $f->code, 'externalid' => $f->externalId]);
-        foreach ($f->schools as $s) {
-            $ss = $schoolGenerator->create_school(['facultyID' => $fs['id'], 'school' => $s->school, 'code' => $s->code]);
-            foreach ($s->courses as $c) {
-                $cs = $courseGenerator->create_course([
-                    'schoolid' => $ss['id'],
+foreach ($config->faculties as $f) {
+    if (!FacultyUtils::facultyname_exists($f->name, $db)) {
+        $facultyGenerator->create_faculty([
+            'name' => $f->name,
+            'code' => $f->code,
+            'externalid' => $f->externalId,
+        ]);
+    }
+
+    foreach ($f->schools as $s) {
+        $schoolid = SchoolUtils::get_school_id_by_name($s->school, $db);
+        if (!$schoolid) {
+            $schoolid = $sSettings = $schoolGenerator->create_school([
+                'faculty' => $f->name,
+                'school' => $s->school,
+                'code' => $s->code
+            ])['id'];
+        }
+
+        foreach ($s->courses as $c) {
+            if (!CourseUtils::course_exists($c->name, $db)) {
+                $courseGenerator->create_course([
+                    'schoolid' => $schoolid,
                     'name' => $c->name,
                     'description' => $c->description, 
-                    'externalid' => $c->externalId]);
+                    'externalid' => $c->externalId,
+                ]);
+            }
+
+            foreach ($c->modules as $m) {
+                $dbModuleID = module_utils::get_idMod($m->moduleId, $db);
+                if (!$dbModuleID) {
+                    $dbModuleID = $moduleGenerator->create_module([
+                        'schoolID' => $schoolid,
+                        'moduleid' => $m->moduleId,
+                        'fullname' => $m->fullName,
+                        //'active' => $m->active,
+                    ])['id'];
+                }
+                foreach ($user_ids as $user_id) {
+                    $moduleGenerator->create_enrolment(['moduleid' => $dbModuleID, 'userid' => $user_id]);
+                }
             }
         }
-    } catch (Exception $e) {
-        cli_utils::prompt($e);
     }
 }
-
 
 exit(0);

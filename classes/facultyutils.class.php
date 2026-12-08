@@ -74,10 +74,12 @@ class FacultyUtils
     }
 
     /**
-     * Checks if a faculty name already exists.
-     * @param string $facultyname - The ID of the faculty to be checked
+     * Checks if a faculty with the supplied name already exists.
+     *
+     * @param string $facultyname - The name of the faculty to be checked
      * @param object $db        - Link to mysqli
-     * @return bool             - True if the faculty ID already exists and is not deleted
+     *
+     * @return bool             - True if the faculty name already exists and is not deleted, false otherwise
      */
     public static function facultyname_exists($facultyname, $db)
     {
@@ -85,7 +87,7 @@ class FacultyUtils
         $result->bind_param('s', $facultyname);
         $result->execute();
         $result->store_result();
-        $result->bind_result($tmp_paperid);
+        $result->bind_result($tmp_facultyid);
         $result->fetch();
         if ($result->num_rows == 0) {
             $exist = false;
@@ -99,10 +101,12 @@ class FacultyUtils
     }
 
     /**
-     * gets faculty id by namename already exists.
-     * @param string $facultyname - The ID of the faculty to be checked
+     * Gets faculty id by name, if it already exists.
+     *
+     * @param string $facultyname - The name of the faculty to be checked
      * @param object $db        - Link to mysqli
-     * @return bool             - True if the faculty ID already exists and is not deleted
+     *
+     * @return int|bool         - The id if a faculty already exists with the supplied name, false otherwise.
      */
     public static function facultyid_by_name($facultyname, $db)
     {

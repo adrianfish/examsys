@@ -561,7 +561,7 @@ class module
      * The database ID of a module given its Module ID (code)
      * @param  array|string  $module_id Module ID (code) of the module
      * @param  mysqli  $db        Database link object
-     * @return string             Database ID of the module or false if not found
+     * @return array|boolean|int  Database ID(s) of the module(s) if found,  false if not
      */
     public function get_idMod($module_id, $db)
     {

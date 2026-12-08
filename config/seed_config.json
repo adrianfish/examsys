@@ -1,4 +1,5 @@
 {
+  "emailSuffix": "@mailinator.com",
   "faculties": [
     {
       "name": "Health and Medicine",
@@ -12,7 +13,16 @@
             {
               "name": "Medicine and Surgery",
               "description": "Our MBChB programme is designed with the future of medicine in mind",
-              "externalId": "MBChB"
+              "externalId": "MBChB",
+              "modules": [
+                {
+                  "moduleId": "MBChB_FOUNDATION",
+                  "fullName": "Foundations in Medicine",
+                  "active": true,
+                  "selfEnroll": false,
+                  "academicYearStart": "2027"
+                }
+              ]
             }
           ]
         }

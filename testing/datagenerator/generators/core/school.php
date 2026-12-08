@@ -46,7 +46,10 @@ class school extends generator
     public function create_school($parameters)
     {
         if (empty($parameters['facultyID'])) {
-            throw new data_error('facultyID must be provided');
+            if (empty($parameters['faculty'])) {
+                throw new data_error('facultyID or faculty must be provided');
+            }
+            $parameters['facultyID'] = \FacultyUtils::facultyid_by_name($parameters['faculty'], $this->db);
         }
         $schoolscreated = ++self::$schoolscreated;
         $defaults = ['school' => 'School ' . $schoolscreated,'code' => null, 'externalid' => null, 'externalsys' => null,
